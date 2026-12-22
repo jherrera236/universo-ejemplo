@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi universo de ejemplo</title>
+<meta name="claude:search" content="Mapa espacial de proyectos inventados, hecho como ejemplo: un núcleo central con seis planetas, uno por área, y cada proyecto como un pequeño satélite coloreado por su estado. Al pulsar un proyecto se ve su ficha con el siguiente paso; los botones filtran por estado. Parecido a un sistema solar o a un mapa de universo de proyectos.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060f;--ink:#e9ecff;--mute:#8d93b8;--line:#1d2142;--panel:#0b0d1f;--sun:#ffb13b;--act:#7cf0c6;--esp:#8fb4ff;--conf:#ffd84a;--pau:#59607f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:100vh}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.cielo{position:relative;padding:22px 20px 10px;background:radial-gradient(ellipse at 50% 55%,#141a3f 0,#070917 55%,#05060f 100%)}
+h1{font:700 clamp(30px,5vw,44px)/1.05 "Space Grotesk",sans-serif;margin:0 0 6px}
+.intro{color:var(--mute);max-width:62ch;margin:0 0 12px;font-size:14px}
+.aviso{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:14px;background:var(--conf);color:#05060f;font-size:13px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chips button{font:600 13px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#0d1029;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#05060f}
+.chips button:focus-visible,g.pr:focus-visible{outline:2px solid var(--conf);outline-offset:2px}
+svg{width:100%;height:auto;display:block}
+.pl text{font-family:"Space Grotesk",sans-serif}
+g.pr{cursor:pointer}
+g.pr:hover rect,g.pr.sel rect{stroke:#fff;stroke-width:2}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:22px 18px;overflow:auto;max-height:100vh;position:sticky;top:0}
+@media(max-width:900px){aside{position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+h2{font:700 20px/1.2 "Space Grotesk",sans-serif;margin:0 0 8px}
+h3{font:700 15px/1.3 "Space Grotesk",sans-serif;margin:16px 0 6px}
+aside p{margin:0 0 8px;font-size:14px}
+.m{color:var(--mute)}
+.ley{list-style:none;padding:0;margin:0}
+.ley li{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.ficha{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:#0f1230}
+.ficha .est{font-size:12px;font-weight:600;text-transform:none}
+.lista button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:14px Inter,sans-serif;padding:8px 0;min-height:44px;cursor:pointer}
+.lista button span{color:var(--mute);font-size:13px}
+footer{color:var(--mute);max-width:80ch;font-size:13px;padding:6px 20px 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes lat{50%{opacity:.55}}
+.sol{animation:lat 4s ease-in-out infinite}
+</style></head><body>
+<div class="app">
+<div class="cielo">
+<p class="aviso">Ejemplo ficticio: todas las áreas, proyectos, clientes y fechas son inventados</p>
+<h1>Mi universo</h1>
+<p class="intro">Cada planeta es un área y gira alrededor del núcleo, el coordinador al que le hablo. Los cuadraditos son proyectos, con el color de su estado. Las líneas unen proyectos de áreas distintas que se citan entre sí. El empleo principal no tiene ninguna, porque sus datos nunca se mezclan con lo privado.</p>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por estado"></div>
+<svg id="mapa" role="group" aria-label="Mapa de áreas y proyectos"></svg>
+<footer>Mapa de ejemplo con datos inventados. En uso real, un script lo dibuja a partir de la ficha que encabeza la nota de cada proyecto: para cambiar algo, se corrige la ficha y se vuelve a generar.</footer>
+</div>
+<aside id="panel"></aside>
+</div>
+<script>
+{
+const D=[
+{"id": "formacion-interna", "area": "Empleo principal", "titulo": "Plan de formación interna", "estado": "activo", "siguiente_paso": "cerrar el temario del segundo módulo", "quien_mueve": "Yo", "fecha_clave": "2027-01-20", "linea": "Seis talleres cortos para el equipo; el primero ya se ha impartido.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "manual-acogida", "area": "Empleo principal", "titulo": "Manual de acogida", "estado": "esperando a tercero", "siguiente_paso": "recibir los comentarios de Recursos Humanos", "quien_mueve": "Recursos Humanos", "fecha_clave": "", "linea": "Guía de la primera semana para personas recién llegadas.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "archivo-compartido", "area": "Empleo principal", "titulo": "Orden del archivo compartido", "estado": "pausado", "siguiente_paso": "retomarlo cuando acabe el cierre de año", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Una sola estructura de carpetas para todo el departamento.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "nave-altavista", "area": "Consultoría técnica", "titulo": "Nave Altavista", "estado": "esperando a tercero", "siguiente_paso": "enviar la memoria revisada cuando el cliente dé el visto bueno", "quien_mueve": "Cliente", "fecha_clave": "2027-01-15", "linea": "Nave agrícola de 600 m², memoria entregada, falta visto bueno.", "revisado": "2026-12-21", "enlaces": ["plantilla-memorias"]},
+{"id": "riego-finca-sur", "area": "Consultoría técnica", "titulo": "Riego Finca Sur", "estado": "activo", "siguiente_paso": "calcular los caudales del sector 3", "quien_mueve": "Yo", "fecha_clave": "2027-02-05", "linea": "Riego por goteo en cuatro sectores; dos ya están dimensionados.", "revisado": "2026-12-21", "enlaces": ["plantilla-memorias"]},
+{"id": "cubierta-loma", "area": "Consultoría técnica", "titulo": "Cubierta La Loma", "estado": "terminado", "siguiente_paso": "ninguno, entregado y cobrado", "quien_mueve": "Nadie", "fecha_clave": "", "linea": "Cambio de cubierta de una caseta; proyecto entregado en noviembre.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "invernadero-norte", "area": "Consultoría técnica", "titulo": "Invernadero Norte", "estado": "por confirmar", "siguiente_paso": "comprobar si el cliente aceptó el presupuesto", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Presupuesto enviado hace un mes, sin respuesta anotada.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "plantilla-memorias", "area": "Consultoría técnica", "titulo": "Plantilla de memorias técnicas", "estado": "activo", "siguiente_paso": "añadir el capítulo de mediciones", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Modelo común para no empezar cada memoria desde cero.", "revisado": "2026-12-21", "enlaces": ["tfg", "diagnostico-pymes"]},
+{"id": "web-brisa", "area": "Negocio digital", "titulo": "Web Estudio Brisa", "estado": "activo", "siguiente_paso": "enseñar la segunda versión de la portada", "quien_mueve": "Yo", "fecha_clave": "2027-01-12", "linea": "Web de cinco páginas para un estudio de yoga.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "diagnostico-pymes", "area": "Negocio digital", "titulo": "Diagnóstico pymes", "estado": "activo", "siguiente_paso": "probar el cuestionario con dos negocios", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Revisión de una hora que detecta tareas repetidas y propone mejoras.", "revisado": "2026-12-21", "enlaces": ["master-ia", "web-brisa"]},
+{"id": "reservas-taller", "area": "Negocio digital", "titulo": "Reservas Taller Nogal", "estado": "esperando a tercero", "siguiente_paso": "recibir la lista de servicios y horarios", "quien_mueve": "Cliente", "fecha_clave": "", "linea": "Formulario de citas para un taller de carpintería.", "revisado": "2026-12-21", "enlaces": ["diagnostico-pymes"]},
+{"id": "boletin-mensual", "area": "Negocio digital", "titulo": "Boletín mensual", "estado": "por confirmar", "siguiente_paso": "revisar cuántas personas abrieron el último envío", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Un correo al mes con un caso práctico de IA.", "revisado": "2026-12-21", "enlaces": ["pixel-lab", "diagnostico-pymes"]},
+{"id": "tienda-laminas", "area": "Negocio digital", "titulo": "Tienda de láminas", "estado": "archivado", "siguiente_paso": "ninguno, idea descartada", "quien_mueve": "Nadie", "fecha_clave": "", "linea": "Venta de láminas ilustradas; los números no salían.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "master-ia", "area": "Formación", "titulo": "Máster en IA aplicada", "estado": "activo", "siguiente_paso": "entregar la práctica del módulo 4", "quien_mueve": "Yo", "fecha_clave": "2027-01-18", "linea": "Clases semanales y una práctica por módulo.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "tfg", "area": "Formación", "titulo": "Trabajo fin de grado", "estado": "pausado", "siguiente_paso": "reservar dos tardes para el índice", "quien_mueve": "Yo", "fecha_clave": "2027-06-30", "linea": "Comparación de materiales aislantes reciclados.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "ingles", "area": "Formación", "titulo": "Inglés B2", "estado": "activo", "siguiente_paso": "hacer el simulacro de comprensión oral", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Media hora al día, con un repaso de errores cada domingo.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "pixel-lab", "area": "Canal de contenidos", "titulo": "Canal Pixel Lab", "estado": "activo", "siguiente_paso": "grabar el episodio 7", "quien_mueve": "Yo", "fecha_clave": "2027-01-10", "linea": "Vídeos cortos de fotografía con el móvil.", "revisado": "2026-12-21", "enlaces": ["master-ia"]},
+{"id": "miniaturas", "area": "Canal de contenidos", "titulo": "Plantillas de miniaturas", "estado": "terminado", "siguiente_paso": "ninguno, ya se usan en cada vídeo", "quien_mueve": "Nadie", "fecha_clave": "", "linea": "Tres diseños base para las portadas de los vídeos.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "podcast", "area": "Canal de contenidos", "titulo": "Podcast de entrevistas", "estado": "pausado", "siguiente_paso": "decidir si se graba un piloto", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Charlas de veinte minutos; hay nombre y guion del piloto.", "revisado": "2026-12-21", "enlaces": ["boletin-mensual"]},
+{"id": "panel-familiar", "area": "Hogar y finanzas", "titulo": "Panel familiar", "estado": "activo", "siguiente_paso": "añadir el calendario de recibos", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Una pantalla con gastos, citas y tareas de casa.", "revisado": "2026-12-21", "enlaces": ["master-ia"]},
+{"id": "reforma-patio", "area": "Hogar y finanzas", "titulo": "Reforma del patio", "estado": "esperando a tercero", "siguiente_paso": "recibir el segundo presupuesto", "quien_mueve": "Albañil", "fecha_clave": "2027-03-01", "linea": "Cambiar el suelo y poner una pérgola antes de primavera.", "revisado": "2026-12-21", "enlaces": []},
+{"id": "viaje-verano", "area": "Hogar y finanzas", "titulo": "Viaje de verano", "estado": "por confirmar", "siguiente_paso": "comprobar las fechas de vacaciones de todos", "quien_mueve": "Yo", "fecha_clave": "", "linea": "Diez días en tren; faltan las fechas.", "revisado": "2026-12-21", "enlaces": []}
+];
+const AREAS=[["Empleo principal", "Empleo principal"], ["Consultoría técnica", "Consultoría técnica"], ["Negocio digital", "Negocio digital"], ["Formación", "Formación"], ["Canal de contenidos", "Canal de contenidos"], ["Hogar y finanzas", "Hogar y finanzas"]];
+const COL={"activo":"var(--act)","esperando a tercero":"var(--esp)","por confirmar":"var(--conf)","pausado":"var(--pau)","terminado":"var(--pau)","archivado":"transparent"};
+const PCOL=["#ff5a3c","#5fd38d","#4fb3ff","#c58bff","#ff7ab8","#ffcf5a","#53e0e0"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg=document.getElementById("mapa"),panel=document.getElementById("panel");
+// en pantallas estrechas el mapa se dibuja en vertical para que los nombres se lean
+const angosto=matchMedia("(max-width:640px)").matches;
+const W=angosto?520:1000,H=angosto?920:710;
+const C={x:W/2,y:H/2},RX=angosto?165:340,RY=angosto?325:235;
+svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+let filtro="todos",sel=null;
+// estrellas deterministas
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+let stars="";for(let i=0;i<140;i++)stars+=`<circle cx="${(rnd()*W).toFixed(1)}" cy="${(rnd()*H).toFixed(1)}" r="${(rnd()*1.3+.2).toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.15).toFixed(2)}"/>`;
+const pos={};
+AREAS.forEach(([a],i)=>{const ang=-Math.PI/2+i*2*Math.PI/AREAS.length;pos[a]={x:C.x+RX*Math.cos(ang),y:C.y+RY*Math.sin(ang)}});
+const pp={};
+AREAS.forEach(([a])=>{const ps=D.filter(d=>d.area===a);const n=ps.length;ps.forEach((p,j)=>{const ang=-Math.PI/2+j*2*Math.PI/Math.max(n,1);const r=n>8?62:54;pp[p.id]={x:pos[a].x+r*Math.cos(ang),y:pos[a].y+r*Math.sin(ang)}})});
+const vis=p=>filtro==="todos"||p.estado===filtro;
+function draw(){
+ let h=stars;
+ h+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${RX}" ry="${RY}" fill="none" stroke="#2a3170" stroke-dasharray="3 6"/>`;
+ h+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${RX*.55}" ry="${RY*.55}" fill="none" stroke="#1c2250"/>`;
+ // conexiones entre áreas
+ const hechas=new Set();
+ D.forEach(p=>p.enlaces.forEach(q=>{const o=D.find(d=>d.id===q);if(!o||o.area===p.area)return;const k=[p.id,q].sort().join("|");if(hechas.has(k))return;hechas.add(k);
+  const on=vis(p)&&vis(o)&&p.estado!=="archivado"&&o.estado!=="archivado";const a=pp[p.id],b=pp[q];h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ff4d6d" stroke-width="1" opacity="${on?.45:.08}"/>`}));
+ // núcleo
+ h+=`<g class="pl"><circle cx="${C.x}" cy="${C.y}" r="46" fill="var(--sun)" opacity=".18" class="sol"/><circle cx="${C.x}" cy="${C.y}" r="26" fill="var(--sun)"/><text x="${C.x}" y="${C.y+50}" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">Núcleo</text><text x="${C.x}" y="${C.y+69}" text-anchor="middle" fill="var(--mute)" font-size="16">Coordinador · CLAUDE.md · WIKI</text></g>`;
+ AREAS.forEach(([a,nom],i)=>{const P=pos[a],ps=D.filter(d=>d.area===a),act=ps.filter(d=>d.estado==="activo").length;
+  const r=ps.length>8?62:54;const up=P.y<C.y-60;const ty=up?P.y-r-36:P.y+r+28;
+  h+=`<g class="pl"><circle cx="${P.x}" cy="${P.y}" r="34" fill="${PCOL[i]}" opacity=".10"/><circle cx="${P.x}" cy="${P.y}" r="15" fill="${PCOL[i]}"/>`;
+  h+=`<text x="${P.x}" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">${esc(nom)}</text><text x="${P.x}" y="${ty+19}" text-anchor="middle" fill="var(--mute)" font-size="16">${ps.length} proyectos · ${act} ${act===1?"activo":"activos"}</text></g>`;
+  ps.forEach(p=>{const q=pp[p.id],on=vis(p),c=COL[p.estado]||"var(--pau)";
+   h+=`<g class="pr${sel===p.id?" sel":""}" tabindex="0" role="button" data-id="${esc(p.id)}" aria-label="${esc(p.titulo)}, ${esc(p.estado)}" opacity="${on?1:.12}"><circle cx="${q.x}" cy="${q.y}" r="24" fill="transparent"/><rect x="${q.x-9}" y="${q.y-8}" width="18" height="16" rx="2" fill="${c}" stroke="${p.estado==="archivado"?"#59607f":"none"}" stroke-dasharray="${p.estado==="archivado"?"2 2":""}"/><title>${esc(p.titulo)}</title></g>`});
+ });
+ svg.innerHTML=h;
+ side();
+}
+const n=e=>D.filter(d=>d.estado===e).length;
+const plu=e=>n(e)===1||e==="por confirmar"?e:e==="esperando a tercero"?"esperando a terceros":e+"s";
+const EST=["activo","esperando a tercero","por confirmar","pausado","terminado","archivado"];
+function side(){
+ const p=D.find(d=>d.id===sel);
+ let h=`<h2>Cómo está</h2><p>${D.length} proyectos: ${EST.filter(n).map(e=>`${n(e)} ${plu(e)}`).join(", ")}.</p>`;
+ if(p)h+=`<div class="ficha"><span class="est" style="color:${COL[p.estado]==="transparent"?"var(--mute)":COL[p.estado]}">${esc(p.estado)}${p.fecha_clave?" · "+esc(p.fecha_clave):""}</span><h3 style="margin-top:4px">${esc(p.titulo)}</h3><p>${esc(p.linea)}</p><p class="m">Siguiente: ${esc(p.siguiente_paso)}</p><p class="m">Quién mueve: ${esc(p.quien_mueve)} · revisado ${esc(p.revisado)}</p></div>`;
+ else h+=`<p class="m" style="margin-top:12px">Pulsa un cuadradito del mapa para ver su ficha.</p>`;
+ const fechas=D.filter(d=>d.fecha_clave&&!["terminado","archivado"].includes(d.estado)).sort((a,b)=>a.fecha_clave.localeCompare(b.fecha_clave));
+ if(fechas.length)h+=`<h3>Fechas clave</h3>`+fechas.map(d=>`<p><b>${esc(d.fecha_clave)}</b> · ${esc(d.titulo)}</p>`).join("");
+ h+=`<h3>Leyenda</h3><ul class="ley">`+[["activo","Activo"],["esperando a tercero","Esperando a otra persona"],["por confirmar","Por confirmar"],["pausado","En pausa o terminado"]].map(([e,t])=>`<li><span class="dot" style="background:${COL[e]}"></span>${t}</li>`).join("")+`<li><span class="dot" style="border:1px dashed #8d93b8"></span>Archivado</li><li><span class="dot" style="background:#ff4d6d;height:2px"></span>Conexión entre áreas</li></ul>`;
+ h+=`<h3>Lo activo</h3><div class="lista">`+D.filter(d=>d.estado==="activo").map(d=>`<button type="button" data-id="${esc(d.id)}">${esc(d.titulo)}<br><span>${esc(d.siguiente_paso)}</span></button>`).join("")+`</div>`;
+ panel.innerHTML=h;
+}
+const chips=document.getElementById("chips");
+chips.innerHTML=["todos",...EST.filter(n)].map(e=>`<button type="button" data-e="${esc(e)}" aria-pressed="${e===filtro}">${e==="todos"?D.length+" proyectos":n(e)+" "+plu(e)}</button>`).join("");
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filtro=b.dataset.e;chips.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+const pick=(id,foco)=>{sel=id;draw();if(foco)svg.querySelector("g.sel").focus();if(innerWidth<=900)panel.querySelector(".ficha").scrollIntoView({block:"center"})};
+svg.addEventListener("click",e=>{const g=e.target.closest("g.pr");if(g)pick(g.dataset.id)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest("g.pr");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g.dataset.id,true)}});
+panel.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)pick(b.dataset.id)});
+draw();
+addEventListener("claude:export",e=>e.detail.setRows("#mapa",D.map(d=>({Área:d.area,Proyecto:d.titulo,Estado:d.estado,"Siguiente paso":d.siguiente_paso,"Fecha clave":d.fecha_clave}))));
+}
+</script></body></html>
